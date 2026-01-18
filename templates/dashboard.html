@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="dashboard-header">
+        <h2>URL Shortener Dashboard</h2>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+
+    <!-- SHORTEN FORM -->
+    <form method="POST">
+        <input name="url" placeholder="Enter URL to shorten" required>
+        <button>Shorten URL</button>
+    </form>
+
+    <!-- ERRORS -->
+    {% for msg in get_flashed_messages() %}
+        <p class="error">{{ msg }}</p>
+    {% endfor %}
+
+    <!-- SHORT URL RESULT -->
+    {% if short_url %}
+    <div class="short-url-box">
+        <input id="shortUrl" value="{{ short_url }}" readonly>
+        <button type="button" class="copy-btn" onclick="copyURL()">Copy</button>
+    </div>
+    {% endif %}
+
+    <!-- HISTORY TABLE -->
+    <h3>Your Shortened URLs</h3>
+
+    {% if urls %}
+    <div class="table-wrapper">
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Original URL</th>
+                    <th>Short URL</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for url in urls %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ url.original_url }}</td>
+                    <td>
+                        <a href="/{{ url.short_code }}" target="_blank">
+                            {{ request.host_url }}{{ url.short_code }}
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No URLs shortened yet.</p>
+    {% endif %}
+
+</div>
+
+<script>
+function copyURL() {
+    const input = document.getElementById("shortUrl");
+    input.select();
+    document.execCommand("copy");
+    alert("Short URL copied!");
+}
+</script>
+
+</body>
+</html>
